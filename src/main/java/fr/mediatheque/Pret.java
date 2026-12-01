@@ -1,0 +1,45 @@
+package fr.mediatheque;
+
+import java.time.LocalDate;
+
+public class Pret {
+
+    private final String id;
+    private final String isbn;
+    private final String abonne;
+    private final LocalDate dateEmprunt;
+    private final LocalDate dateRetourEffective;
+
+    public Pret(String id, String isbn, String abonne, LocalDate dateEmprunt, LocalDate dateRetourEffective) {
+        this.id = id;
+        this.isbn = isbn;
+        this.abonne = abonne;
+        this.dateEmprunt = dateEmprunt;
+        this.dateRetourEffective = dateRetourEffective;
+    }
+
+    public String getId() {
+        return id;
+    }
+
+    public String getIsbn() {
+        return isbn;
+    }
+
+    public String getAbonne() {
+        return abonne;
+    }
+
+    public LocalDate getDateEmprunt() {
+        return dateEmprunt;
+    }
+
+    /** Date de retour effective, ou {@code null} si le livre n'est pas encore rendu. */
+    public LocalDate getDateRetourEffective() {
+        return dateRetourEffective;
+    }
+
+    public boolean isRendu() {
+        return dateRetourEffective != null;
+    }
+}
