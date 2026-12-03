@@ -23,11 +23,12 @@ public final class Regles {
     /**
      * Nombre de jours de retard d'un prêt.
      * Si le prêt est rendu, on compare la date de retour effective à la date prévue ;
-     * sinon on compare la date du jour.
+     * sinon on compare la date du jour. Jamais négatif : un prêt rendu en avance ou
+     * pas encore échu vaut 0.
      */
     public static long joursRetard(Pret pret, LocalDate aujourdHui) {
         LocalDate reference = pret.isRendu() ? pret.getDateRetourEffective() : aujourdHui;
-        return ChronoUnit.DAYS.between(dateRetourPrevue(pret), reference);
+        return Math.max(0, ChronoUnit.DAYS.between(dateRetourPrevue(pret), reference));
     }
 
     public static boolean estEnRetard(Pret pret, LocalDate aujourdHui) {
@@ -61,7 +62,7 @@ public final class Regles {
     public static Map<String, Long> retardsPretsEnCours(Stockage stockage, LocalDate aujourdHui) throws IOException {
         Map<String, Long> retards = new LinkedHashMap<>();
         for (Pret pret : pretsEnCours(stockage.chargerPrets())) {
-            retards.put(pret.getId(), Math.max(0, joursRetard(pret, aujourdHui)));
+            retards.put(pret.getId(), joursRetard(pret, aujourdHui));
         }
         return retards;
     }
