@@ -5,6 +5,7 @@ import java.io.IOException;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -51,10 +52,13 @@ public class Cli {
 
         switch (commande) {
             case "stats" -> {
-                System.out.println("Livres          : " + livres.size());
-                System.out.println("Abonnés         : " + abonnes.size());
-                System.out.println("Prêts en cours  : " + Regles.pretsEnCours(prets).size());
-                System.out.println("Prêts en retard : " + Regles.pretsEnRetard(prets, aujourdHui).size());
+                System.out.println("Livres               : " + livres.size());
+                System.out.println("Abonnés              : " + abonnes.size());
+                System.out.println("Prêts en cours       : " + Regles.pretsEnCours(prets).size());
+                System.out.println("Prêts en retard      : " + Regles.pretsEnRetard(prets, aujourdHui).size());
+                System.out.println("Prêts longue durée   : " + Regles.pretsLongueDuree(prets).size());
+                System.out.println("Recette longue durée : "
+                        + String.format(Locale.FRANCE, "%.2f €", Regles.recettePrets(prets)));
             }
             case "retards" -> {
                 List<Pret> enRetard = Regles.pretsEnRetard(prets, aujourdHui);

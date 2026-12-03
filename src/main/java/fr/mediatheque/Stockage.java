@@ -83,7 +83,8 @@ public class Stockage {
     public List<Pret> chargerPrets() throws IOException {
         List<Pret> prets = new ArrayList<>();
         for (String[] l : lireCsv(fichier("prets.csv"))) {
-            prets.add(new Pret(l[0], l[1], l[2], lireDate(l[3]), lireDate(l[4])));
+            TypePret type = l.length > 5 ? TypePret.depuisCsv(l[5]) : TypePret.STANDARD;
+            prets.add(new Pret(l[0], l[1], l[2], lireDate(l[3]), lireDate(l[4]), type));
         }
         return prets;
     }

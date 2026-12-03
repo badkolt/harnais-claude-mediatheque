@@ -1,6 +1,7 @@
 package fr.mediatheque;
 
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
@@ -12,19 +13,54 @@ import java.util.Map;
 public final class Regles {
 
     public static final int DUREE_PRET_JOURS = 21;
+    public static final int DUREE_PRET_LONGUE_JOURS = 60;
+
+    /** Forfait d'un prêt longue durée, en euros. Le prêt standard est gratuit. */
+    public static final BigDecimal PRIX_PRET_LONGUE_DUREE = new BigDecimal("2.00");
 
     private Regles() {
     }
 
+    public static int dureePretJours(Pret pret) {
+        return pret.isLongueDuree() ? DUREE_PRET_LONGUE_JOURS : DUREE_PRET_JOURS;
+    }
+
     public static LocalDate dateRetourPrevue(Pret pret) {
-        return pret.getDateEmprunt().plusDays(DUREE_PRET_JOURS);
+        return pret.getDateEmprunt().plusDays(dureePretJours(pret));
+    }
+
+    /**
+     * Prix d'un prêt : gratuit en standard, forfait pour un prêt longue durée.
+     * Un retard n'entraîne jamais de frais, quel que soit le type de prêt.
+     */
+    public static BigDecimal prixPret(Pret pret) {
+        return pret.isLongueDuree() ? PRIX_PRET_LONGUE_DUREE : BigDecimal.ZERO;
+    }
+
+    public static BigDecimal recettePrets(List<Pret> prets) {
+        BigDecimal total = BigDecimal.ZERO;
+        for (Pret pret : prets) {
+            total = total.add(prixPret(pret));
+        }
+        return total;
+    }
+
+    public static List<Pret> pretsLongueDuree(List<Pret> prets) {
+        List<Pret> resultat = new ArrayList<>();
+        for (Pret pret : prets) {
+            if (pret.isLongueDuree()) {
+                resultat.add(pret);
+            }
+        }
+        return resultat;
     }
 
     /**
      * Nombre de jours de retard d'un prêt.
      * Si le prêt est rendu, on compare la date de retour effective à la date prévue ;
      * sinon on compare la date du jour. Jamais négatif : un prêt rendu en avance ou
-     * pas encore échu vaut 0.
+     * pas encore échu vaut 0. L'échéance dépend du type de prêt (voir {@link #dureePretJours}) ;
+     * un prêt longue durée peut donc être en retard, mais sans frais.
      */
     public static long joursRetard(Pret pret, LocalDate aujourdHui) {
         LocalDate reference = pret.isRendu() ? pret.getDateRetourEffective() : aujourdHui;

@@ -27,9 +27,9 @@ Options globales : `--data DOSSIER` (défaut `data`), `--date JJ/MM/AAAA` (défa
 Paquet unique `fr.mediatheque` :
 
 - `Cli` — point d'entrée (`mainClass` du jar) : parse les arguments, charge tout via `Stockage`, puis délègue à `Regles` / `Rapports`.
-- `Stockage` — lecture des CSV de `data/` (`livres.csv`, `abonnes.csv`, `prets.csv`) : séparateur `;`, en-tête ignoré, UTF-8, dates au format `dd/MM/yyyy` (`Stockage.FORMAT_DATE`). Une date de retour vide → `null`.
+- `Stockage` — lecture des CSV de `data/` (`livres.csv`, `abonnes.csv`, `prets.csv`) : séparateur `;`, en-tête ignoré, UTF-8, dates au format `dd/MM/yyyy` (`Stockage.FORMAT_DATE`). Une date de retour vide → `null`. Colonne optionnelle `type` dans `prets.csv` : vide ou `standard` → `TypePret.STANDARD`, `longue` → `TypePret.LONGUE_DUREE`, autre valeur → `IllegalArgumentException`.
 - `Livre`, `Abonne`, `Pret` — modèles immuables. Un `Pret` référence livre et abonné par identifiant (ISBN / id abonné), pas par objet ; `isRendu()` ⇔ date de retour effective non nulle.
-- `Regles` — règles métier, méthodes statiques pures sur des listes de `Pret` et une date « aujourd'hui » explicite. Durée de prêt : `DUREE_PRET_JOURS = 21`. Les jours de retard ne sont jamais négatifs ; l'échéance le jour même vaut 0 (pas en retard).
+- `Regles` — règles métier, méthodes statiques pures sur des listes de `Pret` et une date « aujourd'hui » explicite. Durée de prêt (`dureePretJours`) : `DUREE_PRET_JOURS = 21` en standard, `DUREE_PRET_LONGUE_JOURS = 60` en longue durée. Prix (`prixPret`) : standard gratuit, longue durée au forfait `PRIX_PRET_LONGUE_DUREE` (2,00 €) ; un retard n'entraîne jamais de frais. Les jours de retard ne sont jamais négatifs ; l'échéance le jour même vaut 0 (pas en retard).
 - `Rapports` — export CSV des retards vers `retards_AAAAMMJJ.csv` dans le dossier de sortie (créé si besoin).
 
 ## Tests
