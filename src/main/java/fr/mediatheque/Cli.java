@@ -52,12 +52,12 @@ public class Cli {
 
         switch (commande) {
             case "stats" -> {
-                System.out.println("Livres               : " + livres.size());
-                System.out.println("Abonnés              : " + abonnes.size());
-                System.out.println("Prêts en cours       : " + Regles.pretsEnCours(prets).size());
-                System.out.println("Prêts en retard      : " + Regles.pretsEnRetard(prets, aujourdHui).size());
-                System.out.println("Prêts longue durée   : " + Regles.pretsLongueDuree(prets).size());
-                System.out.println("Recette longue durée : "
+                System.out.println("Livres                     : " + livres.size());
+                System.out.println("Abonnés                    : " + abonnes.size());
+                System.out.println("Prêts en cours             : " + Regles.pretsEnCours(prets).size());
+                System.out.println("Prêts en retard            : " + Regles.pretsEnRetard(prets, aujourdHui).size());
+                System.out.println("Prêts longue durée (total) : " + Regles.pretsLongueDuree(prets).size());
+                System.out.println("Recette longue durée       : "
                         + String.format(Locale.FRANCE, "%.2f €", Regles.recettePrets(prets)));
             }
             case "retards" -> {

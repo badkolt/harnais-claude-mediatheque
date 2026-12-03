@@ -1,6 +1,7 @@
 package fr.mediatheque;
 
 import java.time.LocalDate;
+import java.util.Objects;
 
 public class Pret {
 
@@ -23,7 +24,7 @@ public class Pret {
         this.abonne = abonne;
         this.dateEmprunt = dateEmprunt;
         this.dateRetourEffective = dateRetourEffective;
-        this.type = type;
+        this.type = Objects.requireNonNull(type, "type de prêt obligatoire");
     }
 
     public String getId() {

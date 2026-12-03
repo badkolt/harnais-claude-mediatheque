@@ -4,3 +4,4 @@ rapports/
 .idea/
 *.iml
 .vscode/
+.claude/hooks/journal.log

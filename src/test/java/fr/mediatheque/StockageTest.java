@@ -78,4 +78,40 @@ class StockageTest {
         assertEquals("pret;titre;abonne;jours_retard", lignes.get(0));
         assertEquals(1 + 4, lignes.size());
     }
+
+    private static Stockage stockageAvecPrets(File dossier, String... lignes) throws IOException {
+        Files.write(new File(dossier, "prets.csv").toPath(), List.of(lignes), StandardCharsets.UTF_8);
+        return new Stockage(dossier);
+    }
+
+    @Test
+    void chargerPretsSansColonneTypeDonneDesPretsStandard(@TempDir File dossier) throws IOException {
+        Stockage s = stockageAvecPrets(dossier,
+                "id;isbn;abonne;date_emprunt;date_retour_effective",
+                "P1;isbn;A01;01/11/2026;");
+        assertEquals(TypePret.STANDARD, s.chargerPrets().get(0).getType());
+    }
+
+    @Test
+    void chargerPretsAvecColonneType(@TempDir File dossier) throws IOException {
+        Stockage s = stockageAvecPrets(dossier,
+                "id;isbn;abonne;date_emprunt;date_retour_effective;type",
+                "P1;isbn;A01;01/11/2026;;longue",
+                "P2;isbn;A01;01/11/2026;;standard",
+                "P3;isbn;A01;01/11/2026;;",
+                "P4;isbn;A01;01/11/2026;; Longue ");
+        List<Pret> prets = s.chargerPrets();
+        assertEquals(TypePret.LONGUE_DUREE, prets.get(0).getType());
+        assertEquals(TypePret.STANDARD, prets.get(1).getType());
+        assertEquals(TypePret.STANDARD, prets.get(2).getType());
+        assertEquals(TypePret.LONGUE_DUREE, prets.get(3).getType());
+    }
+
+    @Test
+    void typeDePretInconnuEstRefuse(@TempDir File dossier) throws IOException {
+        Stockage s = stockageAvecPrets(dossier,
+                "id;isbn;abonne;date_emprunt;date_retour_effective;type",
+                "P1;isbn;A01;01/11/2026;;illimite");
+        assertThrows(IllegalArgumentException.class, s::chargerPrets);
+    }
 }
